@@ -1,0 +1,12 @@
+**
+!package*.json
+!public/
+!public/**
+!src/
+!src/**
+!tsconfig.json
+!default.conf
+!show-urls.sh
+!cypress/
+!cypress/**
+!cypress.config.ts

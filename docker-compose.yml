@@ -1,0 +1,102 @@
+name: guess-game
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:16.16-bookworm}
+    environment:
+      POSTGRES_DB: guess
+      POSTGRES_USER: guess
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-guess_demo}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [data]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "guess", "-d", "guess"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    image: ${BACKEND_IMAGE:-guess-game-backend:1.0.1}
+    pull_policy: missing
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      target: runtime
+    environment:
+      FLASK_DB_TYPE: postgres
+      FLASK_DB_HOST: db
+      FLASK_DB_NAME: guess
+      FLASK_DB_USER: guess
+      FLASK_DB_PASSWORD: ${POSTGRES_PASSWORD:-guess_demo}
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+    deploy:
+      replicas: 2
+    networks: [app, data]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:5000/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  frontend:
+    image: ${FRONTEND_IMAGE:-guess-game-frontend:1.0.1}
+    pull_policy: missing
+    build: ./frontend
+    environment:
+      HTTP_PORT: ${HTTP_PORT:-3000}
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-3000}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [edge, app]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend-tests:
+    profiles: [tests]
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      target: tests
+    network_mode: none
+
+  frontend-tests:
+    profiles: [tests]
+    build:
+      context: ./frontend
+      target: unit-tests
+    network_mode: none
+
+  e2e-tests:
+    profiles: [tests]
+    build:
+      context: ./frontend
+      target: e2e-tests
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks: [app]
+
+networks:
+  edge:
+    driver: bridge
+  app:
+    driver: bridge
+    internal: true
+  data:
+    driver: bridge
+    internal: true
+
+volumes:
+  pgdata:
