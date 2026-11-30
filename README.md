@@ -77,6 +77,13 @@ O NGINX participa de `edge` e `app`, e o Postgres participa apenas de `data`. A 
 
 Confira a topologia em execução com `docker compose ps` e `docker network inspect guess-game_app guess-game_data guess-game_edge`. O nome `guess-game` vem da chave `name` do Compose. `make play` exercita o caminho NGINX → Flask → Postgres e confirma que a partida pode ser lida pelas réplicas.
 
+Se você já iniciou esta branch antes da criação das três redes, recrie uma vez o container do banco para atualizar seu registro no DNS do Compose. O volume `pgdata` continua associado ao serviço e conserva as partidas.
+
+```sh
+docker compose up -d --force-recreate --no-deps --wait db
+make up
+```
+
 ## Conferir os critérios de avaliação
 
 **Simular uma partida.** Com os serviços em execução, rode `make play` na raiz do projeto. O script envia ao NGINX as mesmas chamadas de API das telas Maker e Breaker. Ele cria uma partida com a palavra `vento`, mostra o ID, tenta `lento` para obter uma dica e tenta `vento` para confirmar o resultado `Correct`. Cada execução grava uma nova partida no Postgres. Você também pode usar o ID exibido para jogar pelo navegador. [Abrir o Breaker](http://localhost:3000/breaker)
