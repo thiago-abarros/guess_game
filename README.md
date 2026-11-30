@@ -1,6 +1,6 @@
 # Guess Game com Docker Compose
 
-**URL do jogo após `docker compose up` — [http://localhost:3000](http://localhost:3000).**
+**Abra o jogo no navegador do host.** Com a porta padrão, os endereços são [Início](http://localhost:3000/), [Criar partida](http://localhost:3000/maker), [Dar um palpite](http://localhost:3000/breaker) e [Saúde da API](http://localhost:3000/api/health).
 
 O NGINX serve o React e distribui as chamadas da API entre duas réplicas Flask. Ambas usam o mesmo Postgres. Uma partida criada por uma réplica pode ser resolvida pela outra. Os fontes Python e React, o lockfile do frontend e os testes vêm do [demo original no commit 2c15943](https://github.com/fams/guess_game/tree/2c159435e19104f7453e2e6001373ba891487de1).
 
@@ -13,16 +13,26 @@ O NGINX serve o React e distribui as chamadas da API entre duas réplicas Flask.
    git clone --branch atividade-docker-compose https://github.com/thiago-abarros/guess_game.git
    cd guess_game
    ```
-3. Suba os serviços. Os valores padrão já permitem jogar, inclusive sem arquivo `.env`.
+3. Na raiz do repositório, suba os serviços em primeiro plano. Os valores padrão já permitem jogar, inclusive sem arquivo `.env`. O NGINX imprime os endereços ao iniciar, incluindo as duas rotas de API que recebem requisições POST.
 
    ```sh
-   docker compose up -d --build --wait
-   docker compose ps
+   docker compose up
    ```
 
 4. Abra o jogo no navegador do host. Em **Create a Game**, informe uma palavra e guarde o **Game ID**. Em **Breaker**, insira esse ID e a mesma palavra para receber **Result: Correct**. As duas telas também aceitam acesso direto. [Criar partida](http://localhost:3000/maker) · [Dar um palpite](http://localhost:3000/breaker)
 
-O comando simples `docker compose up` também inicia o jogo e acompanha os logs no terminal. A primeira execução pode informar que as imagens locais da aplicação ainda não existem no registro e prosseguir com o build. Para mudar a porta, copie `.env.example` para `.env`, ajuste `HTTP_PORT` e execute `docker compose up -d --wait`. A porta publicada fica restrita ao host.
+Para jogar pela API, envie JSON para `POST /api/create`, por exemplo `{"password":"vento"}`. Use o `game_id` retornado na URL de `POST /api/guess/{game_id}` e envie `{"guess":"vento"}`.
+
+Para iniciar em segundo plano, use `make setup` na primeira execução e `make up` nas seguintes. Ambos aguardam a prontidão e imprimem as URLs, inclusive quando os containers já estão em execução. Use `make urls` para consultá-las a qualquer momento. Em um host com apenas Docker, use a sequência equivalente. A opção `-d` envia a saída do NGINX para os logs, e o segundo comando exibe os endereços no terminal.
+
+```sh
+docker compose up -d --build --wait
+docker compose exec -T frontend /docker-entrypoint.d/40-show-urls.sh
+```
+
+Para mudar a porta, ajuste `HTTP_PORT` no `.env` (por exemplo, `8088`) e reaplique com `make up`. Se precisar criar o arquivo, copie `.env.example` para `.env`. O endereço inicial passa a ser `http://localhost:8088/`. Apenas o NGINX publica uma porta no host, restrita a loopback.
+
+Se um `.env` anterior ainda aponta para `guess-game-frontend:1.0.0`, atualize `FRONTEND_IMAGE` para `guess-game-frontend:1.0.1` e rode `make setup` para incluir o anúncio de URLs na imagem do NGINX.
 
 ## Desenvolver no Dev Container
 
@@ -90,32 +100,46 @@ Use o mesmo ID e a mesma palavra em **Breaker**. O resultado esperado é **Corre
 
 ## Atualizar um componente
 
-As referências completas das imagens ficam em `.env.example`. Copie esse arquivo para `.env` e altere apenas a variável do componente desejado. As tags iniciais do backend e do frontend são produzidas localmente. Para consumir uma versão publicada, use o nome completo do seu registro com a tag ou o digest.
+O Compose lê a imagem de cada serviço no `.env`. O `make setup` cria esse arquivo na primeira execução. Para atualizar, edite a referência do componente escolhido e mantenha o mesmo projeto Compose para reutilizar o volume `pgdata`.
 
-| Variável | Serviço | Conteúdo atualizado |
+| Variável no `.env` | Serviço | O que a imagem contém |
 | --- | --- | --- |
-| `BACKEND_IMAGE` | `backend` | Flask, dependências Python e servidor Gunicorn |
-| `FRONTEND_IMAGE` | `frontend` | Build React e configuração do NGINX |
-| `POSTGRES_IMAGE` | `db` | Binários do Postgres compatíveis com o volume |
+| `BACKEND_IMAGE` | `backend` | Flask, dependências Python e Gunicorn |
+| `FRONTEND_IMAGE` | `frontend` | React compilado, NGINX e sua configuração |
+| `POSTGRES_IMAGE` | `db` | Servidor Postgres |
 
-Para instalar um backend **já publicado**, ajuste `BACKEND_IMAGE` e execute:
+**Backend ou frontend já publicado.** Informe o nome completo da imagem no registro com a tag ou o digest. Execute o par de comandos do componente escolhido, com o restante do jogo em execução.
 
 ```sh
+# Atualizar as duas réplicas Flask
 docker compose pull backend
 docker compose up -d --no-build --no-deps --wait backend
 ```
 
-Use os mesmos dois comandos com `frontend` para uma nova versão do frontend e do proxy. Para testar uma nova versão **construída localmente**, defina uma nova tag, por exemplo `BACKEND_IMAGE=guess-game-backend:1.0.2`, e execute `docker compose build backend` seguido do comando `up` acima. Para retornar a uma imagem anterior, restaure a referência e reaplique o serviço.
+```sh
+# Atualizar o React e o NGINX
+docker compose pull frontend
+docker compose up -d --no-build --no-deps --wait frontend
+```
 
-Para atualizar o Postgres **dentro da série 16**, faça um backup fora do volume, ajuste `POSTGRES_IMAGE` para a versão pretendida e execute na raiz:
+**Imagem construída localmente.** As tags padrão do backend e frontend são produzidas pelos Dockerfiles do projeto. Para criar outra versão, defina uma nova tag no `.env`, por exemplo `FRONTEND_IMAGE=guess-game-frontend:1.0.2`. Execute `docker compose build frontend` e depois o comando `up` do frontend acima. O mesmo procedimento vale para `backend`. Para voltar à versão anterior da aplicação, restaure a referência no `.env` e reaplique o serviço.
+
+**Postgres.** Para atualizar dentro da série 16, primeiro faça um backup com o banco atual. O comando abaixo salva o arquivo na pasta do projeto.
 
 ```sh
 docker compose exec -T db pg_dump -U guess -d guess -Fc > guess-backup.dump
-docker compose pull db
-docker compose up -d --no-build --wait
 ```
 
-O Compose reutiliza `pgdata`. Para trocar a versão principal, por exemplo de 16 para 17, planeje a migração com `pg_upgrade` ou restaure o backup em um volume novo. A troca de tag sozinha atende às atualizações compatíveis com o formato dos dados. [Atualizações do PostgreSQL](https://www.postgresql.org/docs/16/upgrading.html)
+Ajuste `POSTGRES_IMAGE` para a nova versão compatível e aplique ao banco. A API pode ficar temporariamente indisponível durante a troca. O volume conserva as partidas e o Gunicorn reabre as conexões quando o Postgres volta.
+
+```sh
+docker compose pull db
+docker compose up -d --no-build --no-deps --wait db
+```
+
+Uma mudança de versão principal, como de 16 para 17, exige migração com `pg_upgrade` ou restauração do backup em um volume novo. [Atualizações do PostgreSQL](https://www.postgresql.org/docs/16/upgrading.html)
+
+**Conferir a atualização.** Use `docker compose images` para conferir a imagem em uso, `make urls` para consultar os endereços e `make play` para verificar uma partida pelo NGINX. Após atualizar o banco, você também pode conferir uma partida existente usando seu ID em **Breaker**.
 
 ## Entrega no GitHub
 

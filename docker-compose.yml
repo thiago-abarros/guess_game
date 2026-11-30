@@ -44,9 +44,11 @@ services:
       retries: 12
 
   frontend:
-    image: ${FRONTEND_IMAGE:-guess-game-frontend:1.0.0}
+    image: ${FRONTEND_IMAGE:-guess-game-frontend:1.0.1}
     pull_policy: missing
     build: ./frontend
+    environment:
+      HTTP_PORT: ${HTTP_PORT:-3000}
     ports:
       - "127.0.0.1:${HTTP_PORT:-3000}:80"
     depends_on:

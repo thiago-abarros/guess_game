@@ -1,9 +1,10 @@
-.PHONY: help setup up down status logs check play
+.PHONY: help setup up down urls status logs check play
 
 help:
 	@printf '%s\n' \
 		'make setup   Prepara o .env, constrói as imagens e inicia o jogo.' \
 		'make up      Inicia os serviços e aguarda a prontidão.' \
+		'make urls    Mostra os endereços publicados no host.' \
 		'make status  Lista os containers e seu estado de saúde.' \
 		'make check   Consulta a API Flask pelo NGINX.' \
 		'make play    Simula uma partida com dois palpites pelo NGINX.' \
@@ -16,9 +17,14 @@ help:
 setup: .env
 	docker compose config --quiet
 	docker compose up -d --build --wait
+	@$(MAKE) --no-print-directory urls
 
 up:
 	docker compose up -d --wait
+	@$(MAKE) --no-print-directory urls
+
+urls:
+	@address=$$(docker compose port frontend 80) && sh frontend/show-urls.sh "$${address##*:}"
 
 status:
 	docker compose ps
