@@ -23,6 +23,7 @@ services:
     build:
       context: .
       dockerfile: docker/backend/Dockerfile
+      target: runtime
     environment:
       FLASK_DB_TYPE: postgres
       FLASK_DB_HOST: db

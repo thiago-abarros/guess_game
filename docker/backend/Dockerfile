@@ -1,4 +1,4 @@
-FROM python:3.12.16-slim-bookworm
+FROM python:3.12.16-slim-bookworm AS runtime
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY requirements.txt .

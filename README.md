@@ -58,10 +58,13 @@ Execute os testes na raiz do repositório, pelo host ou pelo Dev Container. O Ma
 make test-backend   # pytest, testes da aplicação Flask
 make test-frontend  # Jest, testes dos componentes React
 make test-e2e       # Cypress, fluxos completos pelo NGINX e Postgres
+make test-infra     # balanceamento e recuperação automática em containers isolados
 make test           # todos os comandos acima
 ```
 
 Os testes de backend e frontend usam imagens com Python 3.12 e Node 18 e dispensam o banco. O Cypress usa a imagem oficial `cypress/included:13.16.0` na rede `app`, com `CYPRESS_BASE_URL=http://frontend`. Os testes E2E criam partidas no volume Postgres da instalação em execução. Os runners pertencem ao perfil `tests` e não são iniciados por `docker compose up`.
+
+O `make test-infra` usa Python 3 no terminal do host ou do Dev Container. Ele cria um projeto Compose próprio com porta HTTP dinâmica e volume separado, faz oito chamadas ao NGINX, confirma dois endereços de backend nos logs, encerra os processos principais dos containers e aguarda o contador de reinícios aumentar e a saúde voltar a `healthy`. Para o Postgres, usa `pg_ctl` em modo imediato para simular uma falha abrupta. Depois de cada falha, ele executa uma partida completa pelo proxy. Ao terminar, remove os containers, as redes, o volume e as imagens gerados para esse teste. Uma falha em qualquer verificação encerra o comando com código diferente de zero.
 
 ## Estrutura e decisões de design
 

@@ -1,4 +1,4 @@
-.PHONY: help setup up down urls status logs check play test test-backend test-frontend test-e2e
+.PHONY: help setup up down urls status logs check play test test-backend test-frontend test-e2e test-infra
 
 help:
 	@printf '%s\n' \
@@ -12,6 +12,7 @@ help:
 		'make test-backend  Executa os testes Python com pytest.' \
 		'make test-frontend Executa os testes React com Jest.' \
 		'make test-e2e      Executa os testes Cypress no navegador.' \
+		'make test-infra    Verifica balanceamento e reinícios em containers isolados.' \
 		'make logs    Mostra as últimas 50 linhas de log de cada container.' \
 		'make down    Encerra os serviços e preserva as partidas.'
 
@@ -39,7 +40,7 @@ check:
 play:
 	@docker compose exec -T backend python -u - < scripts/play.py
 
-test: test-backend test-frontend test-e2e
+test: test-backend test-frontend test-e2e test-infra
 
 test-backend:
 	docker compose run --rm --build --no-deps backend-tests
@@ -50,6 +51,9 @@ test-frontend:
 test-e2e:
 	docker compose up -d --wait db backend frontend
 	docker compose run --rm --build --no-deps e2e-tests
+
+test-infra:
+	python3 scripts/check_infrastructure.py
 
 logs:
 	docker compose logs --tail=50
