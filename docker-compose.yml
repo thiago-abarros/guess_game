@@ -1,0 +1,69 @@
+name: guess-game
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:16.16-bookworm}
+    environment:
+      POSTGRES_DB: guess
+      POSTGRES_USER: guess
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-guess_demo}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [data]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "guess", "-d", "guess"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    image: ${BACKEND_IMAGE:-guess-game-backend:1.0.0}
+    pull_policy: missing
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    environment:
+      FLASK_DB_TYPE: postgres
+      FLASK_DB_HOST: db
+      FLASK_DB_NAME: guess
+      FLASK_DB_USER: guess
+      FLASK_DB_PASSWORD: ${POSTGRES_PASSWORD:-guess_demo}
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+    deploy:
+      replicas: 2
+    networks: [web, data]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:5000/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  frontend:
+    image: ${FRONTEND_IMAGE:-guess-game-frontend:1.0.0}
+    pull_policy: missing
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-3000}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [web]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+networks:
+  web:
+  data:
+    internal: true
+
+volumes:
+  pgdata:

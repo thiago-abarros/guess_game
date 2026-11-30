@@ -1,0 +1,8 @@
+**
+!package*.json
+!public/
+!public/**
+!src/
+!src/**
+!tsconfig.json
+!default.conf

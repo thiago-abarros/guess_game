@@ -1,0 +1,11 @@
+**
+!run.py
+!requirements.txt
+!guess/
+!guess/*.py
+!repository/
+!repository/*.py
+!docker/
+!docker/backend/
+!docker/backend/gunicorn.conf.py
+!docker/backend/constraints.txt
