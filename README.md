@@ -57,6 +57,8 @@ O Compose fornece as variáveis `FLASK_DB_*` ao processo, incluindo `FLASK_DB_HO
 
 ## Conferir os critérios de avaliação
 
+**Simular uma partida.** Com os serviços em execução, rode `make play` na raiz do projeto. O script envia ao NGINX as mesmas chamadas de API das telas Maker e Breaker. Ele cria uma partida com a palavra `vento`, mostra o ID, tenta `lento` para obter uma dica e tenta `vento` para confirmar o resultado `Correct`. Cada execução grava uma nova partida no Postgres. Você também pode usar o ID exibido para jogar pelo navegador. [Abrir o Breaker](http://localhost:3000/breaker)
+
 **Comunicação e balanceamento.** Execute na raiz do projeto, pelo host ou pelo Dev Container:
 
 ```sh
