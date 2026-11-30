@@ -59,11 +59,23 @@ O ambiente inclui Python 3.12.16, Node 18.20.8, npm, Git, GNU Make e o cliente D
 | Frontend e proxy | `frontend/Dockerfile` e `frontend/default.conf` | Node 18 compila o React com `npm ci` e o lockfile original. A imagem final contém NGINX 1.28.3 e os arquivos estáticos. O fallback para `index.html` atende as rotas do React. |
 | API e balanceamento | `frontend/default.conf` | No build, `REACT_APP_BACKEND_URL=/api`. O NGINX remove esse prefixo e encaminha ao serviço `backend:5000` em round-robin. O DNS interno do Docker e o parâmetro `resolve` atualizam os endereços ao recriar ou escalar réplicas. [Upstreams do NGINX](https://nginx.org/en/docs/http/ngx_http_upstream_module.html) |
 | Banco e volume | Serviço `db` e volume `pgdata` | Postgres 16.16 armazena as partidas em `/var/lib/postgresql/data`. O volume nomeado sobrevive à recriação do container e a `docker compose down`. |
-| Redes | `web` e `data` | NGINX e Flask compartilham `web`. Flask e Postgres compartilham a rede interna `data`. Apenas o NGINX publica porta no host. |
+| Redes | `edge`, `app` e `data` | O NGINX participa de `edge` e `app`, o Flask de `app` e `data`, e o Postgres apenas de `data`. As redes `app` e `data` são internas. Apenas o NGINX publica uma porta no host. |
 | Recuperação | `restart: unless-stopped` nos três serviços | O Docker reinicia um processo que cai. Uma parada manual é respeitada. O estado `unhealthy` ajuda no diagnóstico e na ordem de partida. A política de reinício atua quando o processo termina. |
 | Desenvolvimento | `.devcontainer/` | Padroniza as ferramentas e permite construir a entrega no mesmo daemon Docker usado para avaliá-la. |
 
 O Compose fornece as variáveis `FLASK_DB_*` ao processo, incluindo `FLASK_DB_HOST=db`. O script `start-backend.sh` do demo define o host como `localhost` e serve apenas à execução original. A senha padrão destina-se à atividade local. O demo escreve sua configuração no log de inicialização. Revise esse log antes de compartilhá-lo.
+
+### Segmentação de rede
+
+| Origem | Destino permitido | Motivo |
+| --- | --- | --- |
+| Navegador no host | NGINX em `127.0.0.1:3000` | Porta HTTP publicada pelo serviço `frontend`, com porta ajustável por `HTTP_PORT`. |
+| NGINX | Réplicas Flask em `backend:5000` | Ambos participam da rede interna `app`. |
+| Flask | Postgres em `db:5432` | Ambos participam da rede interna `data`. |
+
+O NGINX participa de `edge` e `app`, e o Postgres participa apenas de `data`. A rede `edge` permite que o proxy receba o tráfego publicado no host. Esse isolamento por participação em redes simula grupos de acesso entre camadas. Em uma implantação em nuvem, regras de firewall ou grupos de segurança do provedor controlariam também o tráfego externo à máquina Docker. A publicação em `127.0.0.1` torna o jogo acessível pelo navegador do próprio host. Para acesso de outros computadores, seria necessário configurar a interface de publicação e as regras de entrada do ambiente.
+
+Confira a topologia em execução com `docker compose ps` e `docker network inspect guess-game_app guess-game_data guess-game_edge`. O nome `guess-game` vem da chave `name` do Compose. `make play` exercita o caminho NGINX → Flask → Postgres e confirma que a partida pode ser lida pelas réplicas.
 
 ## Conferir os critérios de avaliação
 

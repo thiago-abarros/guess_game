@@ -35,7 +35,7 @@ services:
         restart: true
     deploy:
       replicas: 2
-    networks: [web, data]
+    networks: [app, data]
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:5000/health', timeout=2).close()"]
@@ -54,7 +54,7 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-    networks: [web]
+    networks: [edge, app]
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
@@ -63,8 +63,13 @@ services:
       retries: 12
 
 networks:
-  web:
+  edge:
+    driver: bridge
+  app:
+    driver: bridge
+    internal: true
   data:
+    driver: bridge
     internal: true
 
 volumes:
