@@ -18,7 +18,7 @@ services:
       retries: 20
 
   backend:
-    image: ${BACKEND_IMAGE:-guess-game-backend:1.0.0}
+    image: ${BACKEND_IMAGE:-guess-game-backend:1.0.1}
     pull_policy: missing
     build:
       context: .

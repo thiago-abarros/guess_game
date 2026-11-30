@@ -7,7 +7,12 @@ O NGINX serve o React e distribui as chamadas da API entre duas réplicas Flask.
 ## Instalar e rodar
 
 1. Instale o Docker Desktop em modo de containers Linux ou o Docker Engine com o plugin Compose v2 no Linux. Inicie o Docker e confirme que `docker version` mostra o servidor e que `docker compose version` responde. [Instalação do Compose](https://docs.docker.com/compose/install/)
-2. Clone **este repositório de entrega** e abra um terminal na pasta que contém `docker-compose.yml`. O primeiro build precisa de acesso aos registros de imagens, ao npm e ao PyPI.
+2. Clone a **branch da atividade** e entre na pasta do projeto. A branch padrão `main` contém o demo original. O primeiro build precisa de acesso aos registros de imagens, ao npm e ao PyPI.
+
+   ```sh
+   git clone --branch atividade-docker-compose https://github.com/thiago-abarros/guess_game.git
+   cd guess_game
+   ```
 3. Suba os serviços. Os valores padrão já permitem jogar, inclusive sem arquivo `.env`.
 
    ```sh
@@ -23,24 +28,24 @@ O comando simples `docker compose up` também inicia o jogo e acompanha os logs 
 
 Instale o VS Code e a extensão **Dev Containers**. Com o Docker iniciado, abra a pasta do projeto e execute **Dev Containers: Reopen in Container** na paleta de comandos. No Windows, use o Docker Desktop com containers Linux, preferencialmente abrindo a pasta pelo WSL 2. [Guia do VS Code](https://code.visualstudio.com/docs/devcontainers/tutorial)
 
-No terminal integrado, execute:
+No terminal integrado, execute estes comandos na raiz do projeto.
 
 ```sh
-python --version
-node --version
-docker compose version
-docker compose up -d --build --wait
-docker compose exec -T frontend wget -qO- http://127.0.0.1/api/health
+make setup
+make status
+make check
 ```
 
-O ambiente inclui Python 3.12.16, Node 18.20.8, npm, Git e o cliente Docker com Compose. O socket `/var/run/docker.sock` dá ao Dev Container acesso ao daemon do host. Por isso, o terminal e o host administram os mesmos serviços e o navegador do host abre a URL da porta 3000. Aplique mudanças de infraestrutura repetindo `docker compose up -d --build --wait`. Para alterações no próprio ambiente de desenvolvimento, use **Dev Containers: Rebuild Container**.
+O ambiente inclui Python 3.12.16, Node 18.20.8, npm, Git, GNU Make e o cliente Docker com Compose. O socket `/var/run/docker.sock` dá ao Dev Container acesso ao daemon do host. Por isso, o terminal e o host administram os mesmos serviços e o navegador do host abre a URL da porta 3000. Para alterações no próprio ambiente de desenvolvimento, use **Dev Containers: Rebuild Container**.
+
+`make setup` copia `.env.example` apenas quando `.env` ainda não existe, valida o Compose, constrói as imagens e aguarda os quatro containers ficarem saudáveis. Repita esse comando após alterar um Dockerfile ou a configuração do NGINX. No dia a dia, use `make down` para encerrar preservando o volume e `make up` para voltar a jogar. `make check` consulta o Flask pelo NGINX e deve retornar `{"status":"ok"}`. Para consultar os logs, use `make logs`. O resumo dos comandos está em `make help`. Esses atalhos também funcionam em um terminal do host com GNU Make.
 
 ## Estrutura e decisões de design
 
 | Componente | Arquivos | Decisão |
 | --- | --- | --- |
 | Orquestração | `docker-compose.yml` | Três serviços e quatro containers por padrão. Os testes de saúde ordenam a subida do banco, da API e do proxy. |
-| Backend | `docker/backend/Dockerfile`, `constraints.txt` e `gunicorn.conf.py` na mesma pasta | Python 3.12 e Gunicorn carregam a aplicação Flask original. As dependências Python têm versões fixadas. Cada réplica tem um worker síncrono, pois o demo guarda uma conexão Postgres por processo. O Gunicorn verifica essa conexão antes da rota e a reabre se o banco tiver reiniciado. |
+| Backend | `docker/backend/Dockerfile`, `constraints.txt` e `gunicorn.conf.py` na mesma pasta | Python 3.12 e Gunicorn carregam a aplicação Flask original. As dependências Python têm versões fixadas. Cada réplica tem um worker síncrono, pois o demo guarda uma conexão Postgres por processo. Um bloqueio no Postgres durante o carregamento do worker permite que uma réplica por vez inicialize a tabela do demo. O Gunicorn verifica a conexão antes da rota e a reabre se o banco tiver reiniciado. |
 | Frontend e proxy | `frontend/Dockerfile` e `frontend/default.conf` | Node 18 compila o React com `npm ci` e o lockfile original. A imagem final contém NGINX 1.28.3 e os arquivos estáticos. O fallback para `index.html` atende as rotas do React. |
 | API e balanceamento | `frontend/default.conf` | No build, `REACT_APP_BACKEND_URL=/api`. O NGINX remove esse prefixo e encaminha ao serviço `backend:5000` em round-robin. O DNS interno do Docker e o parâmetro `resolve` atualizam os endereços ao recriar ou escalar réplicas. [Upstreams do NGINX](https://nginx.org/en/docs/http/ngx_http_upstream_module.html) |
 | Banco e volume | Serviço `db` e volume `pgdata` | Postgres 16.16 armazena as partidas em `/var/lib/postgresql/data`. O volume nomeado sobrevive à recriação do container e a `docker compose down`. |
@@ -98,7 +103,7 @@ docker compose pull backend
 docker compose up -d --no-build --no-deps --wait backend
 ```
 
-Use os mesmos dois comandos com `frontend` para uma nova versão do frontend e do proxy. Para testar uma nova versão **construída localmente**, defina uma nova tag, por exemplo `BACKEND_IMAGE=guess-game-backend:1.0.1`, e execute `docker compose build backend` seguido do comando `up` acima. Para retornar a uma imagem anterior, restaure a referência e reaplique o serviço.
+Use os mesmos dois comandos com `frontend` para uma nova versão do frontend e do proxy. Para testar uma nova versão **construída localmente**, defina uma nova tag, por exemplo `BACKEND_IMAGE=guess-game-backend:1.0.2`, e execute `docker compose build backend` seguido do comando `up` acima. Para retornar a uma imagem anterior, restaure a referência e reaplique o serviço.
 
 Para atualizar o Postgres **dentro da série 16**, faça um backup fora do volume, ajuste `POSTGRES_IMAGE` para a versão pretendida e execute na raiz:
 
@@ -110,13 +115,8 @@ docker compose up -d --no-build --wait
 
 O Compose reutiliza `pgdata`. Para trocar a versão principal, por exemplo de 16 para 17, planeje a migração com `pg_upgrade` ou restaure o backup em um volume novo. A troca de tag sozinha atende às atualizações compatíveis com o formato dos dados. [Atualizações do PostgreSQL](https://www.postgresql.org/docs/16/upgrading.html)
 
-## Publicar no GitHub
+## Entrega no GitHub
 
-Crie um repositório vazio na sua conta e use a URL que o GitHub fornecer como remoto deste projeto. Na raiz, com os arquivos já em um commit:
+A branch `atividade-docker-compose` reúne os arquivos da atividade. A comparação com a `main` mostra todas as mudanças desde o demo. [Comparar a entrega com o original](https://github.com/thiago-abarros/guess_game/compare/main...atividade-docker-compose)
 
-```sh
-git remote add origin URL_DO_SEU_REPOSITORIO
-git push -u origin HEAD
-```
-
-Antes do envio, `git ls-files '*Dockerfile' 'docker-compose.yml' '.devcontainer/*' '.env.example'` deve listar os arquivos de entrega. O `.gitignore` exclui o `.env` local, backups do banco, dependências, caches e arquivos da IDE.
+Use `git ls-files 'Makefile' '*Dockerfile' 'docker-compose.yml' '.devcontainer/*' '.env.example'` para conferir os arquivos de entrega. O `.gitignore` exclui o `.env` local, backups do banco, dependências, caches e arquivos da IDE.
