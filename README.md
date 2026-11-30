@@ -50,6 +50,19 @@ O ambiente inclui Python 3.12.16, Node 18.20.8, npm, Git, GNU Make e o cliente D
 
 `make setup` copia `.env.example` apenas quando `.env` ainda não existe, valida o Compose, constrói as imagens e aguarda os quatro containers ficarem saudáveis. Repita esse comando após alterar um Dockerfile ou a configuração do NGINX. No dia a dia, use `make down` para encerrar preservando o volume e `make up` para voltar a jogar. `make check` consulta o Flask pelo NGINX e deve retornar `{"status":"ok"}`. Para consultar os logs, use `make logs`. O resumo dos comandos está em `make help`. Esses atalhos também funcionam em um terminal do host com GNU Make.
 
+### Testes da aplicação
+
+Execute os testes na raiz do repositório, pelo host ou pelo Dev Container. O Makefile constrói runners de teste em containers, e o E2E inicia o jogo antes de abrir o Cypress. A primeira execução baixa a imagem do navegador e instala as dependências.
+
+```sh
+make test-backend   # pytest, testes da aplicação Flask
+make test-frontend  # Jest, testes dos componentes React
+make test-e2e       # Cypress, fluxos completos pelo NGINX e Postgres
+make test           # todos os comandos acima
+```
+
+Os testes de backend e frontend usam imagens com Python 3.12 e Node 18 e dispensam o banco. O Cypress usa a imagem oficial `cypress/included:13.16.0` na rede `app`, com `CYPRESS_BASE_URL=http://frontend`. Os testes E2E criam partidas no volume Postgres da instalação em execução. Os runners pertencem ao perfil `tests` e não são iniciados por `docker compose up`.
+
 ## Estrutura e decisões de design
 
 | Componente | Arquivos | Decisão |

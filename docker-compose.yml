@@ -62,6 +62,31 @@ services:
       timeout: 3s
       retries: 12
 
+  backend-tests:
+    profiles: [tests]
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      target: tests
+    network_mode: none
+
+  frontend-tests:
+    profiles: [tests]
+    build:
+      context: ./frontend
+      target: unit-tests
+    network_mode: none
+
+  e2e-tests:
+    profiles: [tests]
+    build:
+      context: ./frontend
+      target: e2e-tests
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks: [app]
+
 networks:
   edge:
     driver: bridge

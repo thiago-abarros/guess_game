@@ -9,3 +9,5 @@
 !docker/backend/
 !docker/backend/gunicorn.conf.py
 !docker/backend/constraints.txt
+!tests/
+!tests/*.py

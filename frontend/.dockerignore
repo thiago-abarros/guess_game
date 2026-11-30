@@ -7,3 +7,6 @@
 !tsconfig.json
 !default.conf
 !show-urls.sh
+!cypress/
+!cypress/**
+!cypress.config.ts
