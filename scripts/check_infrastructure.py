@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 from uuid import uuid4
 
@@ -56,21 +57,29 @@ def state(container_id):
 
 def wait_for_restart(service):
     container_id = container(service)
-    before, _ = state(container_id)
+    before, health = state(container_id)
+    print(
+        f"\n💥 Simulando falha de {service} "
+        f"(estado: {health}, reinícios antes: {before})...",
+        flush=True,
+    )
     # Encerra o processo principal dentro do container. "docker kill" seria
     # uma parada administrativa e suspenderia a política de reinício.
     if service == "db":
+        print("   Interrompendo o Postgres imediatamente com pg_ctl.", flush=True)
         command(
             "docker", "exec", "--user", "postgres", container_id,
             "sh", "-c", 'pg_ctl stop -m immediate -D "$PGDATA"', check=False,
         )
     else:
+        print(f"   Enviando SIGTERM ao processo principal de {service}.", flush=True)
         command("docker", "exec", container_id, "sh", "-c", "kill -TERM 1", check=False)
+    print("   Aguardando o reinício automático e o estado healthy...", flush=True)
     deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
         count, health = state(container_id)
         if count > before and health == "healthy":
-            print(f"{service}: reiniciou automaticamente e voltou a healthy (contador {count})", flush=True)
+            print(f"✅ {service} recuperado (reinícios: {before} → {count}, estado: healthy)", flush=True)
             return
         time.sleep(1)
     raise RuntimeError(f"{service} não reiniciou saudável dentro de 60 segundos")
@@ -97,37 +106,67 @@ def check_existing_game(game_id):
     result = compose("exec", "-T", "backend", "python", "-c", code)
     if result.stdout.strip() != "Correct":
         raise RuntimeError(f"A partida {game_id} não sobreviveu à falha")
-    print(f"Partida {game_id} preservada após a falha", flush=True)
+    print(f"✅ Partida {game_id} preservada após a falha", flush=True)
 
 
 def check_balance():
-    for _ in range(8):
+    print("\n🔀 Balanceamento do NGINX, requisição por requisição", flush=True)
+    backend_ids = compose("ps", "-q", "backend").stdout.splitlines()
+    backends = json.loads(command("docker", "inspect", *backend_ids).stdout)
+    names_by_ip = {
+        backend["NetworkSettings"]["Networks"][f"{project}_app"]["IPAddress"]: backend["Name"].lstrip("/")
+        for backend in backends
+    }
+    destinations = []
+    for index in range(1, 9):
+        probe = f"{project}-{index}"
         response = compose(
-            "exec", "-T", "frontend", "wget", "-qO-", "http://127.0.0.1/api/health"
+            "exec", "-T", "frontend", "wget", "-qO-",
+            f"http://127.0.0.1/api/health?probe={probe}",
         )
         if json.loads(response.stdout) != {"status": "ok"}:
             raise RuntimeError(f"Resposta de saúde inesperada: {response.stdout}")
-    logs = compose("logs", "--no-color", "frontend").stdout
-    peers = set(re.findall(r"GET /api/health .*?status=200 upstream=([\d.]+:5000)", logs))
-    if len(peers) != 2:
-        raise RuntimeError(f"Esperados dois backends nos logs do NGINX: {sorted(peers)}")
-    print(f"NGINX: 8 requisições distribuídas entre {', '.join(sorted(peers))}", flush=True)
+        pattern = rf"GET /api/health\?probe={re.escape(probe)} HTTP/1\.1 status=200 upstream=([\d.]+:5000)"
+        deadline = time.monotonic() + 5
+        while True:
+            logs = compose("logs", "--no-color", "frontend").stdout
+            match = re.search(pattern, logs)
+            if match:
+                break
+            if time.monotonic() >= deadline:
+                raise RuntimeError(f"O NGINX não registrou a requisição {index}")
+            time.sleep(0.2)
+        destination = match.group(1)
+        name = names_by_ip.get(destination.split(":")[0])
+        if not name:
+            raise RuntimeError(f"O NGINX enviou a requisição {index} a um backend desconhecido: {destination}")
+        destinations.append(name)
+        print(f"   {index:02d}/08  /api/health → {name} ({destination})", flush=True)
+    counts = Counter(destinations)
+    if len(counts) != 2:
+        raise RuntimeError(f"Esperados dois backends nos logs do NGINX: {dict(counts)}")
+    print(f"✅ Duas réplicas receberam tráfego: {dict(sorted(counts.items()))}", flush=True)
 
 
 def main():
-    print(f"Projeto de teste: {project}", flush=True)
+    print(f"🧪 Projeto isolado: {project}", flush=True)
     try:
+        print("🚀 Iniciando Postgres, duas réplicas Flask e NGINX...", flush=True)
         compose("up", "-d", "--build", "--wait", "db", "backend", "frontend")
+        print("✅ Quatro containers saudáveis", flush=True)
         check_balance()
+        print("\n🎮 Criando uma partida para conferir a persistência após as falhas", flush=True)
         game_id = play()
         for service in ("backend", "db", "frontend"):
             wait_for_restart(service)
             check_existing_game(game_id)
             play()
     finally:
+        print("\n🧹 Removendo os recursos do projeto de teste...", flush=True)
         compose("down", "--volumes", check=False)
         for image in (environment["BACKEND_IMAGE"], environment["FRONTEND_IMAGE"]):
             command("docker", "image", "rm", image, check=False)
+        print("✅ Limpeza concluída", flush=True)
 
 
 if __name__ == "__main__":

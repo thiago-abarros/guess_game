@@ -66,6 +66,8 @@ Os testes de backend e frontend usam imagens com Python 3.12 e Node 18 e dispens
 
 O `make test-infra` usa Python 3 no terminal do host ou do Dev Container. Ele cria um projeto Compose próprio com porta HTTP dinâmica e volume separado, faz oito chamadas ao NGINX, confirma dois endereços de backend nos logs, encerra os processos principais dos containers e aguarda o contador de reinícios aumentar e a saúde voltar a `healthy`. Para o Postgres, usa `pg_ctl` em modo imediato para simular uma falha abrupta. Depois de cada falha, ele executa uma partida completa pelo proxy. Ao terminar, remove os containers, as redes, o volume e as imagens gerados para esse teste. Uma falha em qualquer verificação encerra o comando com código diferente de zero.
 
+A saída mostra, para cada uma das oito requisições, o nome e o endereço `IP:5000` da réplica escolhida pelo NGINX e a contagem final por container. Antes de interromper backend, banco ou frontend, o script anuncia a ação e mostra o contador de reinícios anterior. Após cada interrupção, informa o novo contador, o estado `healthy` e confirma que o ID de uma partida anterior continua válido. Os emojis marcam as etapas de início, balanceamento, falha, recuperação e limpeza. Os IPs variam conforme a rede criada pelo Docker.
+
 ## Estrutura e decisões de design
 
 | Componente | Arquivos | Decisão |
