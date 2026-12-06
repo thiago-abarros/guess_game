@@ -1,0 +1,50 @@
+python3 scripts/check_infrastructure.py
+🧪 Projeto isolado: guess-infra-98b62f87
+🚀 Iniciando Postgres, duas réplicas Flask e NGINX...
+✅ Quatro containers saudáveis
+
+🔀 Balanceamento do NGINX, requisição por requisição
+   01/08  /api/health → guess-infra-98b62f87-backend-2 (172.30.0.2:5000)
+   02/08  /api/health → guess-infra-98b62f87-backend-1 (172.30.0.3:5000)
+   03/08  /api/health → guess-infra-98b62f87-backend-2 (172.30.0.2:5000)
+   04/08  /api/health → guess-infra-98b62f87-backend-1 (172.30.0.3:5000)
+   05/08  /api/health → guess-infra-98b62f87-backend-2 (172.30.0.2:5000)
+   06/08  /api/health → guess-infra-98b62f87-backend-1 (172.30.0.3:5000)
+   07/08  /api/health → guess-infra-98b62f87-backend-2 (172.30.0.2:5000)
+   08/08  /api/health → guess-infra-98b62f87-backend-1 (172.30.0.3:5000)
+✅ Duas réplicas receberam tráfego: {'guess-infra-98b62f87-backend-1': 4, 'guess-infra-98b62f87-backend-2': 4}
+
+🎮 Criando uma partida para conferir a persistência após as falhas
+Maker criou a partida Z9pV4UTz com a palavra "vento".
+Breaker tentou "lento" e recebeu a dica: Incorrect, but you gessed 4 letters in correct positions, 0 in wrong positions, of 5 letters
+Breaker tentou "vento" e recebeu: Correct
+
+💥 Simulando falha de backend (estado: healthy, reinícios antes: 0)...
+   Enviando SIGTERM ao processo principal de backend.
+   Aguardando o reinício automático e o estado healthy...
+✅ backend recuperado (reinícios: 0 → 1, estado: healthy)
+✅ Partida Z9pV4UTz preservada após a falha
+Maker criou a partida DOesvEEA com a palavra "vento".
+Breaker tentou "lento" e recebeu a dica: Incorrect, but you gessed 4 letters in correct positions, 0 in wrong positions, of 5 letters
+Breaker tentou "vento" e recebeu: Correct
+
+💥 Simulando falha de db (estado: healthy, reinícios antes: 0)...
+   Interrompendo o Postgres imediatamente com pg_ctl.
+   Aguardando o reinício automático e o estado healthy...
+✅ db recuperado (reinícios: 0 → 1, estado: healthy)
+✅ Partida Z9pV4UTz preservada após a falha
+Maker criou a partida fmoGNbLr com a palavra "vento".
+Breaker tentou "lento" e recebeu a dica: Incorrect, but you gessed 4 letters in correct positions, 0 in wrong positions, of 5 letters
+Breaker tentou "vento" e recebeu: Correct
+
+💥 Simulando falha de frontend (estado: healthy, reinícios antes: 0)...
+   Enviando SIGTERM ao processo principal de frontend.
+   Aguardando o reinício automático e o estado healthy...
+✅ frontend recuperado (reinícios: 0 → 1, estado: healthy)
+✅ Partida Z9pV4UTz preservada após a falha
+Maker criou a partida yGQqbWXS com a palavra "vento".
+Breaker tentou "lento" e recebeu a dica: Incorrect, but you gessed 4 letters in correct positions, 0 in wrong positions, of 5 letters
+Breaker tentou "vento" e recebeu: Correct
+
+🧹 Removendo os recursos do projeto de teste...
+✅ Limpeza concluída

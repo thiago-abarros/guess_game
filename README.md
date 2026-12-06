@@ -183,3 +183,7 @@ Uma mudança de versão principal, como de 16 para 17, exige migração com `pg_
 A branch `atividade-docker-compose` reúne os arquivos da atividade. A comparação com a `main` mostra todas as mudanças desde o demo. [Comparar a entrega com o original](https://github.com/thiago-abarros/guess_game/compare/main...atividade-docker-compose)
 
 Use `git ls-files 'Makefile' '*Dockerfile' 'docker-compose.yml' '.devcontainer/*' '.env.example'` para conferir os arquivos de entrega. O `.gitignore` exclui o `.env` local, backups do banco, dependências, caches e arquivos da IDE.
+
+### Capturas para a apresentação
+
+As [evidências visuais](evidencias/README.md) mostram a página inicial, a criação e a conclusão de uma partida, os quatro containers saudáveis, as URLs disponíveis, a distribuição de oito requisições entre as duas réplicas e a recuperação após falhas simuladas. Os arquivos `.log` preservam as saídas completas dos comandos. Os quadros de infraestrutura foram renderizados a partir desses logs para facilitar a leitura dos prints.

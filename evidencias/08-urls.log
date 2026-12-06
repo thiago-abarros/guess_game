@@ -1,0 +1,6 @@
+Início          http://localhost:3000/
+Criar partida   http://localhost:3000/maker
+Dar um palpite  http://localhost:3000/breaker
+Saúde da API    http://localhost:3000/api/health
+Criar via API   POST http://localhost:3000/api/create
+Palpite via API POST http://localhost:3000/api/guess/{game_id}
