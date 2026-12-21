@@ -1,0 +1,22 @@
+Antes da exclusão
+Mon Dec 21 20:27:10 UTC 2026
+POD          UID                                    READY
+postgres-0   028c2f76-b95b-4ed8-95f9-b48f8f68d085   true
+NAME              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+data-postgres-0   Bound    pvc-9163f048-4e98-4211-9d4e-c85a67a64c2f   1Gi        RWO            local-path     <unset>                 31s
+POST /api/create {"password":"vento"}
+{"game_id":"td3rA349"}
+$ kubectl -n guess delete pod postgres-0
+pod "postgres-0" deleted from guess namespace
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+GET /api/health
+{"status":"ok"}
+Após a recriação
+Mon Dec 21 20:27:12 UTC 2026
+POD          UID                                    READY
+postgres-0   d04bc385-a78d-42b3-bf66-c0ea2f9eae35   true
+NAME              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+data-postgres-0   Bound    pvc-9163f048-4e98-4211-9d4e-c85a67a64c2f   1Gi        RWO            local-path     <unset>                 33s
+POST /api/guess/td3rA349 {"guess":"vento"}
+{"result":"Correct"}

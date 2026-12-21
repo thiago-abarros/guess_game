@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="298" viewBox="0 0 960 298" role="img"><title>A partida sobreviveu à troca do pod</title>
+<rect x="0" y="0" width="960" height="298" rx="14" fill="#0d1117"/>
+<text x="30" y="43" fill="#f0f6fc" font-family="Arial, sans-serif" font-size="27" font-weight="700">A partida sobreviveu à troca do pod</text>
+<text x="30" y="76" fill="#a6b5c6" font-family="Arial, sans-serif" font-size="17" font-weight="400">PostgreSQL   /   StatefulSet postgres   /   PVC data-postgres-0   /   1 GiB</text>
+<rect x="30" y="100" width="440" height="126" rx="6" fill="#161b22"/>
+<text x="48" y="130" fill="#79c0ff" font-family="Arial, sans-serif" font-size="19" font-weight="700">Antes da exclusão</text>
+<text x="48" y="166" fill="#a6b5c6" font-family="Menlo, Consolas, monospace" font-size="15" font-weight="400">UID  028c2f76-b95b-4ed8-95f9-b48f8f68d085</text>
+<text x="48" y="202" fill="#f0f6fc" font-family="Arial, sans-serif" font-size="19" font-weight="700">Partida criada   ·   td3rA349</text>
+<rect x="490" y="100" width="440" height="126" rx="6" fill="#161b22"/>
+<text x="508" y="130" fill="#79c0ff" font-family="Arial, sans-serif" font-size="19" font-weight="700">Após a recriação</text>
+<text x="508" y="166" fill="#a6b5c6" font-family="Menlo, Consolas, monospace" font-size="15" font-weight="400">UID  d04bc385-a78d-42b3-bf66-c0ea2f9eae35</text>
+<text x="508" y="202" fill="#7ee787" font-family="Arial, sans-serif" font-size="19" font-weight="700">td3rA349   ·   Palpite “vento” correto</text>
+<text x="30" y="269" fill="#7ee787" font-family="Arial, sans-serif" font-size="18" font-weight="700">Mesmo volume</text>
+<text x="194" y="269" fill="#f0f6fc" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400">pvc-9163f048-4e98-4211-9d4e-c85a67a64c2f</text>
+</svg>

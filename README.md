@@ -12,6 +12,8 @@ O chart baixa as imagens públicas do Docker Hub para AMD64 e ARM64. Não é pre
 | Flask | [withouttabs/guess-game-backend:2.0.0](https://hub.docker.com/r/withouttabs/guess-game-backend/tags) |
 | PostgreSQL | [withouttabs/guess-game-postgres:16.16-bookworm](https://hub.docker.com/r/withouttabs/guess-game-postgres/tags) |
 
+[Ver evidências dos testes no K3D](#evidências-dos-testes-no-k3d) · [Reproduzir os testes](#verificar-funcionamento)
+
 ## Executar na OVA do curso
 
 Use o terminal da [máquina do curso](https://storage.googleapis.com/iec-containers-orquestration/iec-containers.zip) ou um ambiente com Docker ativo, Git, K3D 5, kubectl e Helm 3. A instalação requer internet para baixar imagens públicas. A validação local usou K3D 5.8.3, K3s 1.31.5 e Helm 3.19.0.
@@ -80,12 +82,17 @@ Em um terceiro terminal, na raiz do projeto, execute o teste de carga de dois mi
 
 ```sh
 sh k8s/carga.sh
-kubectl -n guess describe hpa backend
-kubectl -n guess get pods -o wide
-kubectl -n guess logs deploy/frontend --tail=500 | awk '/status=200 upstream=10/{print $NF}' | sort | uniq -c
 ```
 
-Compare os IPs dos campos upstream com os pods backend. No teste local o HPA passou de 2 para 4 e depois 6 réplicas. Para encerrar a observação, use Ctrl+C.
+Durante a carga, assim que as novas réplicas estiverem prontas, interrompa apenas a observação do HPA com Ctrl+C. No mesmo terminal, confira os eventos e conte as respostas por destino.
+
+```sh
+kubectl -n guess describe hpa backend
+kubectl -n guess get pods -o wide
+kubectl -n guess logs deploy/frontend --tail=500 | awk '/GET \/api\/health .*status=200 upstream=10/{print $NF}' | sort | uniq -c
+```
+
+Compare os IPs do campo `upstream` com os pods do backend. O comando examina as últimas 500 linhas do NGINX. A soma pode ser menor que 500 se houver outras rotas ou códigos HTTP nessa amostra.
 
 ### Persistência
 
@@ -99,6 +106,36 @@ curl -fsS --retry 30 --retry-delay 2 --retry-connrefused http://localhost:3000/a
 ```
 
 Quando a API retornar `{"status":"ok"}`, volte a Breaker e acerte a palavra com o mesmo ID.
+
+## Evidências dos testes no K3D
+
+O teste usou um cluster K3D local novo, criado para validar o [commit 8192939](https://github.com/thiago-abarros/guess_game/commit/8192939d2bc51601583ff971bc7b829373408f15). O cluster baixou as três imagens públicas da conta `withouttabs`. O `helm test` terminou com **Succeeded** após verificar as páginas, a API, a criação da partida e dois palpites. [Ver instalação, downloads e teste do Helm](k8s/evidencias/01-instalacao.log).
+
+Os quadros abaixo resumem as saídas desta execução. Os horários estão em UTC.
+
+### 1. Autoescala do backend
+
+Os avisos iniciais registram que o Metrics Server ainda não tinha amostras. O teste começou com **2 pods prontos** e CPU média de 2%. Quando a CPU média ultrapassou a meta de 60%, o HPA solicitou primeiro 4 e depois 6 réplicas. O percentual usa como referência os 100m de CPU solicitados por pod. Por isso pode ultrapassar 100%.
+
+![Amostras de CPU e evolução de 2 para 4 e 6 pods prontos](k8s/evidencias/02-hpa.svg)
+
+[Ver medições e eventos SuccessfulRescale](k8s/evidencias/02-hpa.log). Em cada horário, a primeira linha mostra o HPA e a segunda mostra o Deployment. O quadro usa a coluna READY do Deployment para contar os pods prontos.
+
+### 2. Balanceamento do NGINX
+
+Com os seis pods prontos, cada réplica respondeu a **83 ou 84 das 500 chamadas** a `GET /api/health`. Todas retornaram HTTP 200. A contagem usa o IP de destino registrado pelo NGINX e a lista de IPs dos pods no mesmo momento.
+
+![Distribuição de 500 respostas HTTP 200 pelos seis IPs do backend](k8s/evidencias/03-balanceamento.svg)
+
+[Ver pods, IPs e contagens](k8s/evidencias/03-balanceamento.log) · [Conferir as 500 linhas do NGINX](k8s/evidencias/03-nginx.log)
+
+### 3. Persistência do PostgreSQL
+
+A API criou a partida `td3rA349` antes da exclusão de `postgres-0`. O StatefulSet recriou o pod com o mesmo nome e **outro UID**. O PVC continuou ligado ao mesmo volume. Após a recuperação, a API aceitou o palpite `vento` para o ID original e retornou `{"result":"Correct"}`.
+
+![Dois UIDs de pod, mesmo volume e partida recuperada após a recriação](k8s/evidencias/04-persistencia.svg)
+
+[Ver requisições, respostas e identificadores antes e depois](k8s/evidencias/04-persistencia.log)
 
 ## Atualizar e diagnosticar
 

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="317" viewBox="0 0 960 317" role="img"><title>O HPA ampliou o backend de 2 para 6 pods</title>
+<rect x="0" y="0" width="960" height="317" rx="14" fill="#0d1117"/>
+<text x="30" y="43" fill="#f0f6fc" font-family="Arial, sans-serif" font-size="27" font-weight="700">O HPA ampliou o backend de 2 para 6 pods</text>
+<text x="30" y="76" fill="#a6b5c6" font-family="Arial, sans-serif" font-size="17" font-weight="400">CPU média em relação à solicitação de 100m por pod. A meta do HPA é 60%.</text>
+<text x="30" y="119" fill="#a6b5c6" font-family="Arial, sans-serif" font-size="17" font-weight="700">Hora UTC</text>
+<text x="214" y="119" fill="#a6b5c6" font-family="Arial, sans-serif" font-size="17" font-weight="700">CPU média</text>
+<text x="403" y="119" fill="#a6b5c6" font-family="Arial, sans-serif" font-size="17" font-weight="700">Réplicas prontas no Deployment</text>
+<text x="30" y="164" fill="#f0f6fc" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="400">20:27:40</text>
+<text x="214" y="164" fill="#79c0ff" font-family="Arial, sans-serif" font-size="21" font-weight="700">2%</text>
+<rect x="403" y="143" width="65" height="26" rx="4" fill="#7ee787"/>
+<rect x="477" y="143" width="65" height="26" rx="4" fill="#7ee787"/>
+<rect x="551" y="143" width="65" height="26" rx="4" fill="#293541"/>
+<rect x="625" y="143" width="65" height="26" rx="4" fill="#293541"/>
+<rect x="699" y="143" width="65" height="26" rx="4" fill="#293541"/>
+<rect x="773" y="143" width="65" height="26" rx="4" fill="#293541"/>
+<text x="865" y="164" fill="#f0f6fc" font-family="Arial, sans-serif" font-size="20" font-weight="700">2/6</text>
+<text x="30" y="217" fill="#f0f6fc" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="400">20:28:17</text>
+<text x="214" y="217" fill="#79c0ff" font-family="Arial, sans-serif" font-size="21" font-weight="700">360%</text>
+<rect x="403" y="196" width="65" height="26" rx="4" fill="#7ee787"/>
+<rect x="477" y="196" width="65" height="26" rx="4" fill="#7ee787"/>
+<rect x="551" y="196" width="65" height="26" rx="4" fill="#7ee787"/>
+<rect x="625" y="196" width="65" height="26" rx="4" fill="#7ee787"/>
+<rect x="699" y="196" width="65" height="26" rx="4" fill="#293541"/>
+<rect x="773" y="196" width="65" height="26" rx="4" fill="#293541"/>
+<text x="865" y="217" fill="#f0f6fc" font-family="Arial, sans-serif" font-size="20" font-weight="700">4/6</text>
+<text x="30" y="270" fill="#f0f6fc" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="400">20:28:29</text>
+<text x="214" y="270" fill="#79c0ff" font-family="Arial, sans-serif" font-size="21" font-weight="700">494%</text>
+<rect x="403" y="249" width="65" height="26" rx="4" fill="#7ee787"/>
+<rect x="477" y="249" width="65" height="26" rx="4" fill="#7ee787"/>
+<rect x="551" y="249" width="65" height="26" rx="4" fill="#7ee787"/>
+<rect x="625" y="249" width="65" height="26" rx="4" fill="#7ee787"/>
+<rect x="699" y="249" width="65" height="26" rx="4" fill="#7ee787"/>
+<rect x="773" y="249" width="65" height="26" rx="4" fill="#7ee787"/>
+<text x="865" y="270" fill="#f0f6fc" font-family="Arial, sans-serif" font-size="20" font-weight="700">6/6</text>
+</svg>

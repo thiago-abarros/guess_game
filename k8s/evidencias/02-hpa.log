@@ -1,0 +1,89 @@
+Mon Dec 21 20:27:40 UTC 2026
+NAME      REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+backend   Deployment/backend   cpu: 2%/60%   2         6         2          61s
+NAME                       READY   STATUS    RESTARTS   AGE   IP           NODE                            NOMINATED NODE   READINESS GATES
+backend-84d54ccb49-8w8mb   1/1     Running   0          46s   10.42.0.13   k3d-guess-evidencias-server-0   <none>           <none>
+backend-84d54ccb49-tcbfz   1/1     Running   0          61s   10.42.0.8    k3d-guess-evidencias-server-0   <none>           <none>
+$ sh k8s/carga.sh
+Mon Dec 21 20:27:40 UTC 2026
+backend   Deployment/backend   cpu: 2%/60%   2     6     2     61s
+backend   2/2   2     2     61s
+Mon Dec 21 20:27:46 UTC 2026
+backend   Deployment/backend   cpu: 2%/60%   2     6     2     67s
+backend   2/2   2     2     67s
+Mon Dec 21 20:27:52 UTC 2026
+backend   Deployment/backend   cpu: 2%/60%   2     6     2     73s
+backend   2/2   2     2     73s
+Mon Dec 21 20:27:58 UTC 2026
+backend   Deployment/backend   cpu: 2%/60%   2     6     2     79s
+backend   2/2   2     2     79s
+Mon Dec 21 20:28:04 UTC 2026
+backend   Deployment/backend   cpu: 2%/60%   2     6     2     85s
+backend   2/2   2     2     85s
+Mon Dec 21 20:28:10 UTC 2026
+backend   Deployment/backend   cpu: 360%/60%   2     6     2     91s
+backend   2/4   4     2     92s
+Mon Dec 21 20:28:17 UTC 2026
+backend   Deployment/backend   cpu: 360%/60%   2     6     2     98s
+backend   4/4   4     4     98s
+Mon Dec 21 20:28:23 UTC 2026
+backend   Deployment/backend   cpu: 360%/60%   2     6     2     104s
+backend   4/4   4     4     104s
+Mon Dec 21 20:28:29 UTC 2026
+backend   Deployment/backend   cpu: 494%/60%   2     6     4     110s
+backend   6/6   6     6     110s
+Mon Dec 21 20:28:35 UTC 2026
+backend   Deployment/backend   cpu: 494%/60%   2     6     4     116s
+backend   6/6   6     6     116s
+Mon Dec 21 20:28:41 UTC 2026
+backend   Deployment/backend   cpu: 328%/60%   2     6     6     2m2s
+backend   6/6   6     6     2m2s
+Mon Dec 21 20:28:47 UTC 2026
+backend   Deployment/backend   cpu: 328%/60%   2     6     6     2m8s
+backend   6/6   6     6     2m8s
+Mon Dec 21 20:28:53 UTC 2026
+backend   Deployment/backend   cpu: 328%/60%   2     6     6     2m14s
+backend   6/6   6     6     2m14s
+Mon Dec 21 20:28:59 UTC 2026
+backend   Deployment/backend   cpu: 218%/60%   2     6     6     2m20s
+backend   6/6   6     6     2m20s
+Mon Dec 21 20:29:05 UTC 2026
+backend   Deployment/backend   cpu: 218%/60%   2     6     6     2m26s
+backend   6/6   6     6     2m26s
+Mon Dec 21 20:29:11 UTC 2026
+backend   Deployment/backend   cpu: 169%/60%   2     6     6     2m33s
+backend   6/6   6     6     2m33s
+Mon Dec 21 20:29:18 UTC 2026
+backend   Deployment/backend   cpu: 169%/60%   2     6     6     2m39s
+backend   6/6   6     6     2m39s
+Mon Dec 21 20:29:45 UTC 2026
+Name:                                                  backend
+Namespace:                                             guess
+Labels:                                                app.kubernetes.io/managed-by=Helm
+Annotations:                                           meta.helm.sh/release-name: game
+                                                       meta.helm.sh/release-namespace: guess
+CreationTimestamp:                                     Mon, 21 Dec 2026 17:26:39 -0300
+Reference:                                             Deployment/backend
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  217% (217m) / 60%
+Min replicas:                                          2
+Max replicas:                                          6
+Deployment pods:                                       6 current / 6 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooManyReplicas   the desired replica count is more than the maximum replica count
+Events:
+  Type     Reason                        Age                    From                       Message
+  ----     ------                        ----                   ----                       -------
+  Normal   SuccessfulRescale             2m51s                  horizontal-pod-autoscaler  New size: 2; reason: Current number of replicas below Spec.MinReplicas
+  Warning  FailedGetResourceMetric       2m21s (x2 over 2m36s)  horizontal-pod-autoscaler  failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedComputeMetricsReplicas  2m21s (x2 over 2m36s)  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Normal   SuccessfulRescale             96s                    horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             81s                    horizontal-pod-autoscaler  New size: 6; reason: cpu resource utilization (percentage of request) above target
+LAST SEEN   TYPE     REASON              OBJECT                            MESSAGE
+2m51s       Normal   SuccessfulRescale   horizontalpodautoscaler/backend   New size: 2; reason: Current number of replicas below Spec.MinReplicas
+96s         Normal   SuccessfulRescale   horizontalpodautoscaler/backend   New size: 4; reason: cpu resource utilization (percentage of request) above target
+81s         Normal   SuccessfulRescale   horizontalpodautoscaler/backend   New size: 6; reason: cpu resource utilization (percentage of request) above target

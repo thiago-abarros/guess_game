@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="418" viewBox="0 0 960 418" role="img"><title>O NGINX distribuiu 500 requisições entre 6 pods</title>
+<rect x="0" y="0" width="960" height="418" rx="14" fill="#0d1117"/>
+<text x="30" y="43" fill="#f0f6fc" font-family="Arial, sans-serif" font-size="27" font-weight="700">O NGINX distribuiu 500 requisições entre 6 pods</text>
+<text x="30" y="76" fill="#a6b5c6" font-family="Arial, sans-serif" font-size="17" font-weight="400">GET /api/health   /   HTTP 200   /   Porta 5000 do Flask</text>
+<text x="30" y="119" fill="#a6b5c6" font-family="Arial, sans-serif" font-size="17" font-weight="700">Pod do backend</text>
+<text x="352" y="119" fill="#a6b5c6" font-family="Arial, sans-serif" font-size="17" font-weight="700">IP de destino</text>
+<text x="535" y="119" fill="#a6b5c6" font-family="Arial, sans-serif" font-size="17" font-weight="700">Respostas por pod</text>
+<text x="30" y="164" fill="#f0f6fc" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400">backend-84d54ccb49-tcbfz</text>
+<text x="352" y="164" fill="#79c0ff" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400">10.42.0.8</text>
+<rect x="535" y="148" width="332" height="17" rx="3" fill="#7ee787"/>
+<text x="888" y="164" fill="#f0f6fc" font-family="Arial, sans-serif" font-size="19" font-weight="700">83</text>
+<text x="30" y="208" fill="#f0f6fc" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400">backend-84d54ccb49-8w8mb</text>
+<text x="352" y="208" fill="#79c0ff" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400">10.42.0.13</text>
+<rect x="535" y="192" width="332" height="17" rx="3" fill="#7ee787"/>
+<text x="888" y="208" fill="#f0f6fc" font-family="Arial, sans-serif" font-size="19" font-weight="700">83</text>
+<text x="30" y="252" fill="#f0f6fc" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400">backend-84d54ccb49-98h4h</text>
+<text x="352" y="252" fill="#79c0ff" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400">10.42.0.17</text>
+<rect x="535" y="236" width="336" height="17" rx="3" fill="#7ee787"/>
+<text x="888" y="252" fill="#f0f6fc" font-family="Arial, sans-serif" font-size="19" font-weight="700">84</text>
+<text x="30" y="296" fill="#f0f6fc" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400">backend-84d54ccb49-6xwxt</text>
+<text x="352" y="296" fill="#79c0ff" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400">10.42.0.18</text>
+<rect x="535" y="280" width="336" height="17" rx="3" fill="#7ee787"/>
+<text x="888" y="296" fill="#f0f6fc" font-family="Arial, sans-serif" font-size="19" font-weight="700">84</text>
+<text x="30" y="340" fill="#f0f6fc" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400">backend-84d54ccb49-qt29x</text>
+<text x="352" y="340" fill="#79c0ff" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400">10.42.0.19</text>
+<rect x="535" y="324" width="332" height="17" rx="3" fill="#7ee787"/>
+<text x="888" y="340" fill="#f0f6fc" font-family="Arial, sans-serif" font-size="19" font-weight="700">83</text>
+<text x="30" y="384" fill="#f0f6fc" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400">backend-84d54ccb49-h97sp</text>
+<text x="352" y="384" fill="#79c0ff" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400">10.42.0.20</text>
+<rect x="535" y="368" width="332" height="17" rx="3" fill="#7ee787"/>
+<text x="888" y="384" fill="#f0f6fc" font-family="Arial, sans-serif" font-size="19" font-weight="700">83</text>
+</svg>

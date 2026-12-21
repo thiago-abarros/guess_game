@@ -1,0 +1,15 @@
+Mon Dec 21 20:29:05 UTC 2026
+NAME                       READY   STATUS    RESTARTS   AGE     IP           NODE                            NOMINATED NODE   READINESS GATES
+backend-84d54ccb49-6xwxt   1/1     Running   0          56s     10.42.0.18   k3d-guess-evidencias-server-0   <none>           <none>
+backend-84d54ccb49-8w8mb   1/1     Running   0          2m11s   10.42.0.13   k3d-guess-evidencias-server-0   <none>           <none>
+backend-84d54ccb49-98h4h   1/1     Running   0          56s     10.42.0.17   k3d-guess-evidencias-server-0   <none>           <none>
+backend-84d54ccb49-h97sp   1/1     Running   0          41s     10.42.0.20   k3d-guess-evidencias-server-0   <none>           <none>
+backend-84d54ccb49-qt29x   1/1     Running   0          41s     10.42.0.19   k3d-guess-evidencias-server-0   <none>           <none>
+backend-84d54ccb49-tcbfz   1/1     Running   0          2m26s   10.42.0.8    k3d-guess-evidencias-server-0   <none>           <none>
+GET /api/health HTTP 200
+  83 upstream=10.42.0.13:5000
+  84 upstream=10.42.0.17:5000
+  84 upstream=10.42.0.18:5000
+  83 upstream=10.42.0.19:5000
+  83 upstream=10.42.0.20:5000
+  83 upstream=10.42.0.8:5000

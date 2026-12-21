@@ -1,0 +1,50 @@
+Mon Dec 21 20:26:38 UTC 2026
+8192939d2bc51601583ff971bc7b829373408f15
+k3d version v5.8.3
+k3s version v1.31.5-k3s1 (default)
+v3.19.0+g3d8990f
+k3d-guess-evidencias
+NAME                            STATUS   ROLES                  AGE   VERSION
+k3d-guess-evidencias-server-0   Ready    control-plane,master   9s    v1.31.5+k3s1
+==> Linting ./k8s/guess-game
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+Release "game" does not exist. Installing it now.
+NAME: game
+LAST DEPLOYED: Mon Dec 21 17:26:39 2026
+NAMESPACE: guess
+STATUS: deployed
+REVISION: 1
+NAME                           READY   STATUS    RESTARTS   AGE
+pod/backend-84d54ccb49-8w8mb   1/1     Running   0          13s
+pod/backend-84d54ccb49-tcbfz   1/1     Running   0          28s
+pod/frontend-b574454df-vtkgx   1/1     Running   0          28s
+pod/postgres-0                 1/1     Running   0          28s
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/backend    ClusterIP   None            <none>        5000/TCP   28s
+service/frontend   ClusterIP   10.43.227.206   <none>        80/TCP     28s
+service/postgres   ClusterIP   None            <none>        5432/TCP   28s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-9163f048-4e98-4211-9d4e-c85a67a64c2f   1Gi        RWO            local-path     <unset>                 28s
+
+NAME                                          REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend   Deployment/backend   cpu: <unknown>/60%   2         6         1          28s
+2s          Normal    Pulled                  pod/backend-84d54ccb49-8w8mb            Successfully pulled image "withouttabs/guess-game-backend:2.0.0" in 3.431s (3.431s including waiting). Image size: 75531759 bytes.
+18s         Normal    Pulled                  pod/backend-84d54ccb49-tcbfz            Successfully pulled image "withouttabs/guess-game-postgres:16.16-bookworm" in 9.912s (9.913s including waiting). Image size: 159321257 bytes.
+2s          Normal    Pulled                  pod/backend-84d54ccb49-tcbfz            Successfully pulled image "withouttabs/guess-game-backend:2.0.0" in 4.44s (4.44s including waiting). Image size: 75531759 bytes.
+19s         Normal    Pulled                  pod/frontend-b574454df-vtkgx            Successfully pulled image "withouttabs/guess-game-frontend:2.0.0" in 8.4s (8.4s including waiting). Image size: 26091628 bytes.
+NAME: game
+LAST DEPLOYED: Mon Dec 21 17:26:39 2026
+NAMESPACE: guess
+STATUS: deployed
+REVISION: 1
+TEST SUITE:     game-test
+Last Started:   Mon Dec 21 17:27:07 2026
+Last Completed: Mon Dec 21 17:27:09 2026
+Phase:          Succeeded
+
+POD LOGS: game-test
+React, API, criação da partida e palpites validados.
