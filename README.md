@@ -12,11 +12,39 @@ O chart baixa as imagens públicas do Docker Hub para AMD64 e ARM64. Não é pre
 | Flask | [withouttabs/guess-game-backend:2.0.0](https://hub.docker.com/r/withouttabs/guess-game-backend/tags) |
 | PostgreSQL | [withouttabs/guess-game-postgres:16.16-bookworm](https://hub.docker.com/r/withouttabs/guess-game-postgres/tags) |
 
-[Ver evidências dos testes no K3D](#evidências-dos-testes-no-k3d) · [Reproduzir os testes](#verificar-funcionamento)
+[Arquitetura](#componentes-e-tráfego) · [Ver evidências dos testes no K3D](#evidências-dos-testes-no-k3d) · [Reproduzir os testes](#verificar-funcionamento)
 
 ## Executar na OVA do curso
 
-Use o terminal da [máquina do curso](https://storage.googleapis.com/iec-containers-orquestration/iec-containers.zip) ou um ambiente com Docker ativo, Git, K3D 5, kubectl e Helm 3. A instalação requer internet para baixar imagens públicas. A validação local usou K3D 5.8.3, K3s 1.31.5 e Helm 3.19.0.
+Use o terminal da [máquina do curso](https://storage.googleapis.com/iec-containers-orquestration/iec-containers.zip) ou um ambiente com Docker ativo, Git, curl, K3D 5, kubectl e Helm 3. A instalação requer internet para baixar imagens públicas. A validação local usou K3D 5.8.3, K3s 1.31.5 e Helm 3.19.0.
+
+### Conferir ou instalar o Helm 3
+
+Execute `helm version --short`. Se a saída começar com `v3.`, siga para [Baixar o projeto](#baixar-o-projeto). Se a VM Linux não tiver o Helm 3, use o bloco abaixo. Ele instala o [binário oficial do Helm 3](https://helm.sh/docs/v3/intro/install/) em `~/.local/helm3/bin`, sem `sudo`. A versão é a mesma usada nos testes. O bloco requer `curl`, `tar`, `gzip` e os utilitários do GNU coreutils.
+
+```sh
+sh -eu <<'INSTALL_HELM'
+case "$(uname -m)" in
+  x86_64|amd64) arch=amd64 ;;
+  aarch64|arm64) arch=arm64 ;;
+  *) echo "Arquitetura não prevista neste guia" >&2; exit 1 ;;
+esac
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+pacote="helm-v3.19.0-linux-$arch.tar.gz"
+curl -fsSLO "https://get.helm.sh/$pacote"
+curl -fsSLO "https://get.helm.sh/$pacote.sha256sum"
+sha256sum -c "$pacote.sha256sum"
+tar -xzf "$pacote" "linux-$arch/helm"
+install -Dm755 "linux-$arch/helm" "$HOME/.local/helm3/bin/helm"
+INSTALL_HELM
+export PATH="$HOME/.local/helm3/bin:$PATH" && helm version --short
+```
+
+Confira se aparecem `OK` e `v3.19.0` com o identificador da compilação. Se abrir outro terminal e o comando não for encontrado, execute `export PATH="$HOME/.local/helm3/bin:$PATH"` antes de usar o Helm.
+
+### Baixar o projeto
 
 ```sh
 git clone --branch feature/k3d-helm https://github.com/thiago-abarros/guess_game.git
@@ -53,6 +81,10 @@ Mantenha o terminal aberto. No navegador da mesma máquina em que executou o por
 Se o navegador estiver no host e o terminal na VM, execute no host `ssh -N -L 3000:127.0.0.1:3000 USUARIO@IP_DA_VM` com os dados de acesso à VM e mantenha a conexão aberta. Se a porta 3000 estiver ocupada, use `8080:80` no port-forward e abra http://localhost:8080 na mesma máquina. Repita o port-forward após a substituição do pod frontend.
 
 ## Componentes e tráfego
+
+![Arquitetura do Guess Game no K3D com acesso pelo frontend, balanceamento, HPA e armazenamento persistente](k8s/arquitetura.svg)
+
+As setas verdes mostram o caminho das requisições e dos dados. As azuis mostram como o NGINX descobre os pods prontos e como o HPA ajusta o número de réplicas do backend.
 
 | Recurso | Função |
 | --- | --- |
@@ -94,6 +126,24 @@ kubectl -n guess logs deploy/frontend --tail=500 | awk '/GET \/api\/health .*sta
 
 Compare os IPs do campo `upstream` com os pods do backend. O comando examina as últimas 500 linhas do NGINX. A soma pode ser menor que 500 se houver outras rotas ou códigos HTTP nessa amostra.
 
+### Redução automática após a carga
+
+Quando `sh k8s/carga.sh` terminar, deixe o jogo sem tráfego adicional. Observe os pods prontos até o Deployment voltar a `2/2`. A [janela padrão de estabilização do Kubernetes](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#default-behavior) é de cinco minutos para a redução. O tempo desde o fim do teste varia com as amostras de CPU e as recomendações recentes do HPA.
+
+```sh
+kubectl -n guess get deployment backend -w
+```
+
+Enquanto aguarda, use `kubectl -n guess describe hpa backend` em outro terminal. A condição `ScaleDownStabilized` indica que o HPA ainda considera recomendações anteriores mais altas.
+
+Após o retorno a `2/2`, pressione Ctrl+C. Confirme o mínimo de duas réplicas e procure o evento `SuccessfulRescale` com `New size: 2` e CPU abaixo da meta. O evento inicial de criação de duas réplicas tem outro motivo.
+
+```sh
+kubectl -n guess get hpa backend
+kubectl -n guess get events --field-selector reason=SuccessfulRescale --sort-by=.lastTimestamp
+kubectl -n guess get pods -l app=backend
+```
+
 ### Persistência
 
 Crie uma partida e guarde o ID. Mantenha o port-forward ativo e execute os comandos abaixo em outro terminal. A atualização do DNS pode levar alguns segundos após a recriação do banco. O último comando aguarda a recuperação da API por até um minuto. Se estiver usando a porta 8080, ajuste a URL.
@@ -111,7 +161,7 @@ Quando a API retornar `{"status":"ok"}`, volte a Breaker e acerte a palavra com 
 
 O teste usou um cluster K3D local novo, criado para validar o [commit 8192939](https://github.com/thiago-abarros/guess_game/commit/8192939d2bc51601583ff971bc7b829373408f15). O cluster baixou as três imagens públicas da conta `withouttabs`. O `helm test` terminou com **Succeeded** após verificar as páginas, a API, a criação da partida e dois palpites. [Ver instalação, downloads e teste do Helm](k8s/evidencias/01-instalacao.log).
 
-Os quadros abaixo resumem as saídas desta execução. Os horários estão em UTC.
+Os três primeiros quadros resumem essa execução. O quarto mostra um novo teste que acompanhou o HPA até o retorno ao mínimo. Os horários estão em UTC.
 
 ### 1. Autoescala do backend
 
@@ -136,6 +186,18 @@ A API criou a partida `td3rA349` antes da exclusão de `postgres-0`. O StatefulS
 ![Dois UIDs de pod, mesmo volume e partida recuperada após a recriação](k8s/evidencias/04-persistencia.svg)
 
 [Ver requisições, respostas e identificadores antes e depois](k8s/evidencias/04-persistencia.log)
+
+### 4. Retorno ao mínimo após a carga
+
+Repetimos o teste no cluster `guess-retorno` com o [chart do commit dd778e7](https://github.com/thiago-abarros/guess_game/tree/dd778e78e0b8a18c7e0324541fe0f640ddb8c1f3/k8s/guess-game). A coleta começou com 2 pods prontos e registrou o aumento para 4 e depois 6. O script de carga terminou com sucesso.
+
+Às 20:59:55 UTC, o HPA ainda mantinha 6 réplicas, mesmo com CPU média de 1% para uma meta de 60%. O [registro da janela de estabilização](k8s/evidencias/05-estabilizacao.log) mostra a condição `ScaleDownStabilized`.
+
+Às 21:04:39 UTC, **o HPA reduziu automaticamente o backend de 6 para 2 réplicas**. O evento `SuccessfulRescale` registrou `All metrics below target`. Passaram-se 5 min e 19 s desde o fim observado da carga às 20:59:20 UTC. O gráfico usa os pods prontos do Deployment. Às 21:05:03 UTC, tanto o HPA quanto o Deployment já indicavam duas réplicas.
+
+![Ciclo de autoescala do backend com 2, 4 e 6 pods prontos e retorno a 2 após a carga](k8s/evidencias/05-retorno.svg)
+
+[Ver série de CPU, réplicas, eventos do HPA e estado final dos pods](k8s/evidencias/05-retorno.log)
 
 ## Atualizar e diagnosticar
 

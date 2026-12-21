@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">Arquitetura do Guess Game no K3D</title>
+  <desc id="desc">O navegador acessa o NGINX por port-forward. O NGINX consulta o CoreDNS e distribui a API entre os pods Flask. O HPA usa as métricas de CPU para ajustar o Deployment. Todos os pods usam o mesmo PostgreSQL e seu volume persistente.</desc>
+  <defs>
+    <marker id="flow" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7ee787"/></marker>
+    <marker id="control" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#79c0ff"/></marker>
+    <style>
+      text {font: 17px Arial,sans-serif; fill:#bdcbd9; text-anchor:middle}
+      .name {font-size:21px; font-weight:bold; fill:#f0f6fc}
+      .link {font-size:16px; fill:#7ee787}
+      .aux {font-size:16px; fill:#79c0ff}
+      .box {fill:#161b22; stroke:#405468; stroke-width:1.5}
+      .request {fill:none; stroke:#7ee787; stroke-width:2.5; marker-end:url(#flow)}
+      .action {fill:none; stroke:#79c0ff; stroke-width:2.5; stroke-dasharray:6 4; marker-end:url(#control)}
+    </style>
+  </defs>
+  <rect width="1000" height="620" rx="16" fill="#0d1117"/>
+  <text x="500" y="35" class="name">Navegador · localhost:3000</text>
+  <rect x="19" y="83" width="962" height="518" rx="14" fill="none" stroke="#405468" stroke-width="2"/>
+  <text x="102" y="117" class="name">Cluster K3D</text>
+  <path class="request" d="M500 48V121"/>
+  <text x="614" y="69" class="link">port-forward 3000:80</text>
+  <rect class="box" x="324" y="124" width="352" height="99" rx="10"/>
+  <text x="500" y="154" class="name">Service frontend · 80</text>
+  <text x="500" y="182">NGINX serve o React</text>
+  <text x="500" y="206">e distribui chamadas à API</text>
+  <rect class="box" x="46" y="151" width="233" height="118" rx="10"/>
+  <text x="162" y="181" class="name">CoreDNS</text>
+  <text x="162" y="208">Service backend</text>
+  <text x="162" y="232">headless</text>
+  <text x="162" y="255" class="aux">IPs dos pods prontos</text>
+  <path class="action" d="M279 187H321"/>
+  <path class="request" d="M500 223V293"/>
+  <text x="584" y="253" class="link">/api/*</text>
+  <text x="584" y="275" class="link">round-robin</text>
+  <rect class="box" x="324" y="296" width="352" height="99" rx="10"/>
+  <text x="500" y="326" class="name">Deployment backend</text>
+  <text x="500" y="354">Flask + Gunicorn · 5000</text>
+  <text x="500" y="379" class="link">2 a 6 pods</text>
+  <rect class="box" x="724" y="150" width="232" height="73" rx="10"/>
+  <text x="840" y="180" class="name">Metrics Server</text>
+  <text x="840" y="206">CPU de cada pod</text>
+  <path class="action" d="M840 223V293"/>
+  <text x="901" y="265" class="aux">Métricas</text>
+  <rect class="box" x="724" y="296" width="232" height="99" rx="10"/>
+  <text x="840" y="326" class="name">HPA backend</text>
+  <text x="840" y="354">Meta de CPU de 60%</text>
+  <text x="840" y="379" class="aux">Ajusta as réplicas</text>
+  <path class="action" d="M724 345H679"/>
+  <path class="request" d="M500 395V465"/>
+  <text x="598" y="436" class="link">postgres:5432</text>
+  <rect class="box" x="324" y="468" width="352" height="99" rx="10"/>
+  <text x="500" y="498" class="name">StatefulSet postgres</text>
+  <text x="500" y="526">PostgreSQL 16</text>
+  <text x="500" y="551">Partidas compartilhadas</text>
+  <path class="request" d="M676 517H721"/>
+  <rect class="box" x="724" y="468" width="232" height="99" rx="10"/>
+  <text x="840" y="498" class="name">Volume persistente</text>
+  <text x="840" y="526">PVC data-postgres-0</text>
+  <text x="840" y="551">local-path · 1 GiB</text>
+  <path class="request" d="M48 486H88"/>
+  <text x="105" y="492" style="text-anchor:start" class="link">Fluxo de dados</text>
+  <path class="action" d="M48 526H88"/>
+  <text x="105" y="532" style="text-anchor:start" class="aux">DNS e autoescala</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="400" viewBox="0 0 1000 400" role="img" aria-labelledby="title">
+<title id="title">Pods prontos do backend antes, durante e após a carga no K3D</title>
+<rect width="1000" height="400" rx="16" fill="#0d1117"/>
+<text x="32" y="44" text-anchor="start" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#f0f6fc">O backend voltou a 2 pods após a carga</text>
+<text x="32" y="77" text-anchor="start" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#bdcbd9">Pods prontos no Deployment backend   /   Amostras a cada 10 segundos, aproximadamente</text>
+<rect x="78" y="111" width="233" height="204" fill="#16304a"/>
+<text x="194.5" y="130" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#79c0ff">Carga ativa</text>
+<text x="615.5" y="130" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#bdcbd9">Após o fim da carga</text>
+<text x="48" y="300" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#f0f6fc">2</text>
+<path d="M78 294H921" stroke="#425364" stroke-width="1"/>
+<text x="48" y="222" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#f0f6fc">4</text>
+<path d="M78 216H921" stroke="#425364" stroke-width="1"/>
+<text x="48" y="144" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#f0f6fc">6</text>
+<path d="M78 138H921" stroke="#425364" stroke-width="1"/>
+<path d="M311 111V318" stroke="#79c0ff" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M78 294H96V294H114V294H131V294H149V216H169V138H186V138H204V138H222V138H240V138H257V138H275V138H293V138H311V138H328V138H346V138H364V138H382V138H400V138H419V138H437V138H455V138H472V138H490V138H508V138H526V138H543V138H561V138H579V138H597V138H614V138H634V138H652V138H670V138H687V138H705V138H723V138H741V138H758V138H776V138H794V138H812V138H831V138H849V138H867V138H884V294H902V294H920V294" stroke="#7ee787" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<circle cx="78" cy="294" r="6" fill="#7ee787"/>
+<circle cx="149" cy="216" r="6" fill="#7ee787"/>
+<circle cx="169" cy="138" r="6" fill="#7ee787"/>
+<circle cx="884" cy="294" r="6" fill="#7ee787"/>
+<circle cx="920" cy="294" r="6" fill="#7ee787"/>
+<text x="78" y="344" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#f0f6fc">20:57:09</text>
+<text x="78" y="370" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="400" fill="#bdcbd9">Início</text>
+<text x="311" y="344" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#f0f6fc">20:59:20</text>
+<text x="311" y="370" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="400" fill="#bdcbd9">Fim observado</text>
+<text x="920" y="344" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#f0f6fc">21:05:03</text>
+<text x="920" y="370" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="400" fill="#bdcbd9">2 pods confirmados</text>
+<text x="615.5" y="355" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="400" fill="#bdcbd9">Horário UTC</text>
+</svg>
