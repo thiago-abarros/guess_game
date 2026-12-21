@@ -89,13 +89,16 @@ Compare os IPs dos campos upstream com os pods backend. No teste local o HPA pas
 
 ### Persistência
 
-Crie uma partida e guarde o ID. Execute os comandos abaixo e aguarde a prontidão do banco. Volte a Breaker e acerte a palavra com o mesmo ID.
+Crie uma partida e guarde o ID. Mantenha o port-forward ativo e execute os comandos abaixo em outro terminal. A atualização do DNS pode levar alguns segundos após a recriação do banco. O último comando aguarda a recuperação da API por até um minuto. Se estiver usando a porta 8080, ajuste a URL.
 
 ```sh
 kubectl -n guess delete pod postgres-0
 kubectl -n guess rollout status statefulset/postgres --timeout=3m
 kubectl -n guess get pvc
+curl -fsS --retry 30 --retry-delay 2 --retry-connrefused http://localhost:3000/api/health
 ```
+
+Quando a API retornar `{"status":"ok"}`, volte a Breaker e acerte a palavra com o mesmo ID.
 
 ## Atualizar e diagnosticar
 
