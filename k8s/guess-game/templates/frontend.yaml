@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx
+data:
+  default.conf.template: |
+{{ tpl (.Files.Get "default.conf.template") . | indent 4 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+spec:
+  selector:
+    app: frontend
+  ports:
+    - port: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+      annotations:
+        checksum/config: {{ .Files.Get "default.conf.template" | sha256sum }}
+    spec:
+      containers:
+        - name: nginx
+          image: "{{ include "game.hub" . }}/guess-game-frontend:{{ .Values.frontend.tag }}"
+          env:
+            - name: NGINX_ENTRYPOINT_LOCAL_RESOLVERS
+              value: "1"
+          volumeMounts:
+            - name: nginx
+              mountPath: /etc/nginx/templates
+          readinessProbe:
+            httpGet: {path: /api/health, port: 80}
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: {path: /, port: 80}
+      volumes:
+        - name: nginx
+          configMap:
+            name: nginx

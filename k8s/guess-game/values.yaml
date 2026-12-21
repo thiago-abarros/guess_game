@@ -1,0 +1,12 @@
+dockerHub: ""
+backend:
+  tag: "2.0.0"
+  autoscaling:
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPU: 60
+frontend:
+  tag: "2.0.0"
+postgres:
+  image: postgres:16.16-bookworm
+  storage: 1Gi

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: guess-game
+description: Jogo de adivinhação com React, NGINX, Flask e PostgreSQL
+version: 1.0.0
+appVersion: "2.0.0"

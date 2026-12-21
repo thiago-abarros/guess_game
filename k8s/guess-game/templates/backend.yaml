@@ -1,0 +1,84 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  clusterIP: None
+  selector:
+    app: backend
+  ports:
+    - port: 5000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  # O HPA controla o número de réplicas inclusive após helm upgrade.
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      initContainers:
+        - name: wait-postgres
+          image: {{ .Values.postgres.image | quote }}
+          command: [sh, -c, 'until pg_isready -h postgres -U guess -d guess; do sleep 2; done']
+      containers:
+        - name: flask
+          image: "{{ include "game.hub" . }}/guess-game-backend:{{ .Values.backend.tag }}"
+          # O demo imprime app.config com a senha no stdout. Preserve os erros do Gunicorn.
+          command: [sh, -c, "exec gunicorn -c gunicorn.conf.py run:app >/dev/null"]
+          env:
+            - name: FLASK_DB_TYPE
+              value: postgres
+            - name: FLASK_DB_HOST
+              value: postgres
+            - name: FLASK_DB_NAME
+              value: guess
+            - name: FLASK_DB_USER
+              value: guess
+            - name: FLASK_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: game-db, key: password}
+          # Aguarde o CoreDNS e o NGINX retirarem o IP antes de encerrar o worker.
+          lifecycle:
+            preStop:
+              exec:
+                command: [sleep, "12"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 96Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          readinessProbe:
+            httpGet: {path: /health, port: 5000}
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: {path: /health, port: 5000}
+            initialDelaySeconds: 20
+            timeoutSeconds: 3
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: backend
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: backend
+  minReplicas: {{ .Values.backend.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.backend.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.backend.autoscaling.targetCPU }}
