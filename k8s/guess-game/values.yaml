@@ -1,4 +1,4 @@
-dockerHub: ""
+dockerHub: withouttabs
 backend:
   tag: "2.0.0"
   autoscaling:
@@ -8,5 +8,5 @@ backend:
 frontend:
   tag: "2.0.0"
 postgres:
-  image: postgres:16.16-bookworm
+  image: withouttabs/guess-game-postgres:16.16-bookworm
   storage: 1Gi

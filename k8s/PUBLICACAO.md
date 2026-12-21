@@ -16,4 +16,4 @@ docker login
 sh k8s/publicar.sh USUARIO
 ```
 
-O script envia as duas imagens, copia o índice da imagem oficial do Postgres 16.16 e confere as arquiteturas. Em seguida atualiza o arquivo de valores do chart. Confirme em um cluster novo, sem imagens importadas ou credenciais, que o procedimento do README funciona. Versione o arquivo de valores atualizado junto com a retirada do aviso de publicação pendente.
+O script envia as duas imagens, copia o índice da imagem oficial do Postgres 16.16 e confere as arquiteturas. Em seguida atualiza o arquivo de valores do chart. Confirme em um cluster novo, sem imagens importadas ou credenciais, que o procedimento do README funciona. Versione o arquivo de valores atualizado e mantenha as referências do README em sincronia.

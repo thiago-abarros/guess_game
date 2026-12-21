@@ -4,7 +4,13 @@ Abra **[http://localhost:3000](http://localhost:3000/)** após iniciar o port-fo
 
 O [chart Helm](k8s/guess-game/) reúne os recursos da unidade II. O [guia do Docker Compose](COMPOSE.md) documenta a unidade I. As duas instalações são independentes e usam a mesma porta por padrão. Os fontes do [jogo original](https://github.com/fams/guess_game/tree/2c159435e19104f7453e2e6001373ba891487de1) permanecem intactos.
 
-> **Publicação pendente.** As imagens 2.0.0 foram testadas localmente. A instalação em um cluster novo depende da [publicação pelo aluno](k8s/PUBLICACAO.md) e do preenchimento de `dockerHub` pelo script. Depois disso, o avaliador pode seguir os passos abaixo sem compilar imagens.
+O chart baixa as imagens públicas do Docker Hub para AMD64 e ARM64. Não é preciso fazer login, compilar o projeto ou importar imagens no K3D.
+
+| Componente | Imagem |
+| --- | --- |
+| React e NGINX | [withouttabs/guess-game-frontend:2.0.0](https://hub.docker.com/r/withouttabs/guess-game-frontend/tags) |
+| Flask | [withouttabs/guess-game-backend:2.0.0](https://hub.docker.com/r/withouttabs/guess-game-backend/tags) |
+| PostgreSQL | [withouttabs/guess-game-postgres:16.16-bookworm](https://hub.docker.com/r/withouttabs/guess-game-postgres/tags) |
 
 ## Executar na OVA do curso
 
